@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head no-print"><h1>Labels for {{.D.Study.Number}}</h1><div class="actions"><button type="button" data-print>Print</button><a class="button ghost" href="/studies/{{.D.Study.ID}}">Back</a></div></div>
+<p class="hint no-print">One label per time point, for the box or bag with the units of that pull.</p>
+<div class="labels">{{range .D.Spots}}{{$sp := .}}{{range .Pulls}}<div class="label"><strong>{{.Study.Number}} · {{.Pull.Month}} months</strong>{{.Product.Name}}<br>Batch {{.Study.Batch}}<br>{{$sp.Plan.Condition.Text}}<br>{{.Chamber.Code}} {{.Placement.Position}}<br>{{.Units}} units, pull {{date .Pull.DueOn}}<br><small>{{date .Pull.FromDay}} to {{date .Pull.ToDay}}</small></div>{{end}}{{end}}</div>
+{{if not .D.Total}}<p class="card empty">Labels are ready after the start of the study.</p>{{end}}
+{{end}}

@@ -1,0 +1,7 @@
+{{define "content"}}
+<h1>Shelf life</h1>
+<p class="hint">Every product, condition and test with numeric limits. The estimate uses reviewed results only.</p>
+<div class="table-wrap"><table><thead><tr><th>Product</th><th>Condition</th><th>Test</th><th class="num">Batches</th><th></th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td>{{.Product.Label}}</td><td>{{.Condition.Code}} <span class="hint">{{.Condition.Kind}}</span></td><td>{{.Test.Name}}</td><td class="num">{{.Batches}}</td><td><a href="/analysis/show?product={{.Product.ID}}&amp;condition={{.Condition.ID}}&amp;test={{.Test.ID}}">Estimate</a></td></tr>
+{{else}}<tr><td colspan="5" class="empty">No study has started yet.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+{{end}}

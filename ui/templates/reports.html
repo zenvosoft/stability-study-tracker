@@ -1,0 +1,14 @@
+{{define "content"}}
+<div class="page-head"><h1>Reports</h1>{{if .D.F.OK}}<a class="button ghost" href="{{.D.Export}}">Export late pulls</a>{{end}}</div>
+<form method="get" class="filters">{{input .D.F "from" "Due from" "date" "required"}}{{input .D.F "to" "To (included)" "date" "required"}}<div class="field"><button type="submit">Show</button></div></form>
+{{if .D.F.OK}}{{$r := .D.R}}
+<div class="stats">
+<div class="stat"><strong>{{if $r.Due}}{{pct $r.PullShare}}{{else}}–{{end}}</strong><span>Pulled in the window</span></div>
+<div class="stat"><strong>{{if $r.Tested}}{{pct $r.TestShare}}{{else}}–{{end}}</strong><span>Results in time</span></div>
+<div class="stat"><strong>{{if $r.HasDays}}{{num $r.MedianDays}} days{{else}}–{{end}}</strong><span>Median from pull to last result</span></div>
+<div class="stat"><strong>{{$r.Outside}}</strong><span>Results outside the limits</span></div></div>
+<section class="card"><dl class="facts"><dt>Time points due</dt><dd>{{$r.Due}}</dd><dt>In the window</dt><dd>{{$r.OnTime}}</dd><dt>Late</dt><dd>{{$r.LatePulls}}</dd><dt>Missed, still open</dt><dd>{{$r.Missed}}</dd><dt>Skipped</dt><dd>{{$r.Skipped}}</dd><dt>Outside, confirmed</dt><dd>{{$r.Confirmed}}</dd><dt>Outside, laboratory error</dt><dd>{{$r.LabErrors}}</dd></dl></section>
+<h2>Late and missed pulls</h2>
+<div class="table-wrap"><table><thead><tr><th>Study</th><th>Condition</th><th class="num">Month</th><th>Window to</th><th>Pulled</th><th>Remark</th></tr></thead><tbody>{{range $r.Late}}<tr><td><a href="/pulls/{{.Pull.ID}}">{{.Study.Number}}</a> {{.Product.Name}}, batch {{.Study.Batch}}</td><td>{{.Where}}</td><td class="num">{{.Pull.Month}}</td><td>{{date .Pull.ToDay}}</td><td>{{if .Pull.PulledOn.IsZero}}{{badge "bad" "Missed"}}{{else}}{{date .Pull.PulledOn}}{{end}}</td><td>{{.Pull.Remark}}</td></tr>{{else}}<tr><td colspan="6" class="empty">None in this period.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Pulled in the window = pulled inside the window ÷ (pulled + missed). Results in time = complete within the time of the protocol ÷ (complete + overdue). Skipped time points do not count.</p>{{end}}
+{{end}}

@@ -1,0 +1,28 @@
+{{define "content"}}
+{{$c := .D.Choice}}{{$u := $c.Test.Unit}}
+<div class="page-head"><h1>{{$c.Product.Name}}: {{$c.Test.Name}} at {{$c.Condition.Code}}</h1><div class="actions no-print"><button type="button" class="ghost" data-print>Print</button><a class="button ghost" href="/analysis">All estimates</a></div></div>
+{{if .D.Ok}}
+<div class="stats">
+<div class="stat{{if gt $c.Product.ClaimMonths .D.Supported}} bad{{else}} good{{end}}"><strong>{{.D.Supported}} months</strong><span>Supported by the data for this test</span></div>
+<div class="stat"><strong>{{if $c.Product.ClaimMonths}}{{$c.Product.ClaimMonths}} months{{else}}–{{end}}</strong><span>Shelf life on the pack</span></div>
+<div class="stat"><strong>{{if .D.Crosses}}{{num .D.Crossing}}{{else}}over 120{{end}}</strong><span>Months until the confidence limit meets the acceptance limit</span></div>
+<div class="stat"><strong>{{.D.Data}}</strong><span>Months of data for every batch</span></div></div>
+{{if gt $c.Product.ClaimMonths .D.Supported}}<p class="alert bad">The shelf life on the pack is longer than the data support today.</p>{{end}}
+{{else}}<p class="alert">An estimate needs reviewed results from at least three pulls of a batch, and enough values to compare the batches.</p>{{end}}
+{{if ne $c.Condition.Kind "long-term"}}<p class="alert">This is not a long-term condition. No time is added beyond the data.</p>{{end}}
+{{if lt (len .D.Batches) 3}}<p class="alert">Batches used: {{len .D.Batches}}. Three or more show how much batches differ.</p>{{end}}
+{{if .D.Mixed}}<p class="alert bad">The studies have different acceptance limits. The limits of the latest study are used.</p>{{end}}
+{{if .D.Unreviewed}}<p class="alert">Results left out because they are not reviewed: {{.D.Unreviewed}}.</p>{{end}}
+{{if .D.Ok}}<section class="card"><div class="plot">{{.D.Chart}}</div>
+<p class="legend">{{range .D.Lines}}<span><i style="background:{{.Color}}"></i>Batch {{.Study.Batch}}</span>{{end}}</p><p class="hint">Solid line: trend. Dashed line: 95% confidence limit of the mean{{if and .D.Limits.HasLow .D.Limits.HasHigh}} (two-sided, because there are two limits){{else}} (one-sided){{end}}.</p></section>
+<div class="table-wrap"><table><thead><tr><th>Batch</th><th>Study</th><th class="num">Results</th><th class="num">Last month</th><th class="num">Start value</th><th class="num">Change per month</th><th class="num">Meets the limit after</th></tr></thead><tbody>
+{{range .D.Lines}}<tr><td>{{.Study.Batch}}</td><td><a href="/studies/{{.Study.ID}}">{{.Study.Number}}</a></td><td class="num">{{len .Points}}</td><td class="num">{{.Last}}</td><td class="num">{{printf "%.4g" .Line.Intercept}} {{$u}}</td><td class="num">{{printf "%.4g" .Line.Slope}} {{$u}}</td><td class="num">{{if .Crosses}}{{num .Crossing}} months{{else}}over 120 months{{end}}</td></tr>{{end}}</tbody></table></div>
+<section class="card"><h2>How the number was found</h2><ol>
+<li>Batches compared: <strong>{{.D.Pooling.Model}}</strong>.{{if .D.Pooling.HasSlopeP}} Equal slopes: p = {{printf "%.3f" .D.Pooling.SlopeP}}.{{end}}{{if .D.Pooling.HasStartP}} Equal start values: p = {{printf "%.3f" .D.Pooling.StartP}}.{{end}} Batches are combined when p is above {{num .D.Settings.PoolingLevel}}.</li>
+<li>The earliest batch meets its limit after {{if .D.Crosses}}{{num .D.Crossing}} months{{else}}more than 120 months{{end}}.</li>
+<li>The data cover {{.D.Data}} months, so at most {{num .D.Cap}} months can be claimed{{if and (eq $c.Condition.Kind "long-term") (not .D.Changes)}} (data × {{num .D.Settings.ExtraFactor}}, but not more than data + {{.D.Settings.ExtraMonths}} months){{end}}.</li>
+<li>The smaller value, in whole months: <strong>{{.D.Supported}}</strong>.</li></ol>
+{{if .D.Changes}}<p>Significant changes at accelerated conditions, so no time is added beyond the data:</p><ul>{{range .D.Changes}}<li>{{.}}</li>{{end}}</ul>{{end}}
+<p class="hint">The shelf life of the product is the shortest one of all its tests. An expert must judge the result.</p></section>{{end}}
+{{if .D.TooFew}}<p>Not used, fewer than three usable results: {{range $i, $s := .D.TooFew}}{{if $i}}, {{end}}<a href="/studies/{{$s.ID}}">{{$s.Number}}</a> batch {{$s.Batch}}{{end}}.</p>{{end}}
+{{end}}

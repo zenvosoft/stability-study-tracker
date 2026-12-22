@@ -1,0 +1,7 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add{{else}}Edit{{end}} product</h1>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "code" "Code" "text" "required" "maxlength=40"}}{{input .D.F "name" "Name" "text" "required" "maxlength=100"}}{{input .D.F "pack" "Pack, for example 100 ml glass bottle" "text" "required" "maxlength=100"}}{{input .D.F "claim_months" "Shelf life on the pack (months)" "number" "min=0" "max=120"}}{{checkbox .D.F "active" "Active"}}
+<p class="hint">Use one product per pack, because the pack changes the shelf life.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form>
+{{end}}

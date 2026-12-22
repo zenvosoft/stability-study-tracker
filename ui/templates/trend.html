@@ -1,0 +1,12 @@
+{{define "content"}}
+{{$u := .D.Test.Test.Unit}}
+<div class="page-head"><h1>{{.D.Test.Test.Name}} at {{.D.Condition.Code}}</h1><div class="actions"><a class="button ghost" href="/studies/{{.D.Study.ID}}">Study {{.D.Study.Number}}</a><a class="button ghost" href="/analysis/show?product={{.D.Product.ID}}&amp;condition={{.D.Condition.ID}}&amp;test={{.D.Test.Test.ID}}">Shelf life, all batches</a></div></div>
+<p>{{.D.Product.Label}}, batch {{.D.Study.Batch}}. Limits: {{.D.Test.Line.Limits}} {{$u}}.</p>
+{{if .D.Points}}<section class="card"><div class="plot">{{.D.Chart}}</div><p class="hint">Points: results. Hollow points: below the reporting limit, not used for the line. Solid line: trend. Dashed line: 95% confidence limit of the mean.</p></section>{{end}}
+<div class="grid two"><section class="card"><h2>Trend</h2>
+{{if .D.HasLine}}<dl class="facts"><dt>Change per month</dt><dd>{{printf "%.4g" .D.Line.Slope}} {{$u}}</dd><dt>Value at the start</dt><dd>{{printf "%.4g" .D.Line.Intercept}} {{$u}}</dd><dt>Spread around the line</dt><dd>{{printf "%.3g" .D.Line.S}} {{$u}}</dd>
+<dt>Confidence limit meets the acceptance limit</dt><dd>{{if .D.Crosses}}after {{num .D.Crossing}} months{{else}}not within 120 months{{end}}</dd></dl>
+<p class="hint">This is one batch. Results that are not reviewed yet are included: {{.D.Unreviewed}}. Use the page for all batches to set a shelf life.</p>{{else}}<p class="empty">A trend needs results from at least three pulls.</p>{{end}}
+{{if .D.HasChange}}<p>Change from the start to the last result: {{pct .D.Change}}.</p>{{end}}</section>
+<section class="card"><h2>Values</h2><table><thead><tr><th class="num">Month</th><th class="num">Result</th></tr></thead><tbody>{{range .D.Points}}<tr><td class="num">{{.Month}}</td><td class="num">{{if .Below}}&lt;{{end}}{{printf "%.*f" $.D.Test.Test.Decimals .Value}} {{$u}}</td></tr>{{else}}<tr><td colspan="2" class="empty">No results yet.</td></tr>{{end}}</tbody></table></section></div>
+{{end}}

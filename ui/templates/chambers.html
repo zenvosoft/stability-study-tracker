@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Chambers</h1>{{if can $ "supervisor"}}<a class="button" href="/chambers/new">Add chamber</a>{{end}}</div>
+<div class="table-wrap" id="live" data-refresh="60"><table><thead><tr><th>Chamber</th><th>Condition</th><th>Last reading</th><th class="num">Studies</th><th class="num">Not assessed</th><th>Next calibration</th><th>State</th></tr></thead><tbody>
+{{range .D}}<tr><td><a href="/chambers/{{.Chamber.ID}}">{{.Chamber.Code}}</a> {{.Chamber.Location}}</td><td>{{.Condition.Code}}<br><span class="hint">{{.Condition.Text}}</span></td><td>{{if .Chamber.LastAt.IsZero}}never{{else}}{{num .Chamber.LastTemp}} °C{{if .Condition.Humid}}, {{num .Chamber.LastRH}} %{{end}}<br><span class="hint">{{ago .Chamber.LastAt}}</span>{{end}}</td><td class="num">{{.Studies}}</td><td class="num">{{.Open}}</td><td>{{date .Chamber.CheckDue}}{{if .CheckLate}} {{badge "bad" "Overdue"}}{{end}}</td>
+<td>{{if not .Chamber.Active}}{{badge "muted" "Not in use"}}{{else if .Outside}}{{badge "bad" "Outside"}}{{else if .Stale}}{{badge "warn" "No reading"}}{{else}}{{badge "good" "OK"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No chambers yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

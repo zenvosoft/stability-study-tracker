@@ -1,0 +1,17 @@
+{{define "content"}}
+{{$st := .D.Study}}
+<div class="page-head"><h1>Stability report {{$st.Number}}</h1><div class="actions no-print"><button type="button" data-print>Print</button><a class="button ghost" href="/studies/{{$st.ID}}">Back</a></div></div>
+<section class="card"><dl class="facts">
+<dt>Product</dt><dd>{{.D.Product.Label}}, {{.D.Product.Pack}}</dd>
+<dt>Batch</dt><dd>{{$st.Batch}}, made {{date $st.MadeOn}}</dd>
+<dt>Protocol</dt><dd>{{.D.Protocol.Label}} {{.D.Protocol.Title}}{{if .D.Protocol.ApprovedBy}}, approved by {{.D.Protocol.ApprovedBy}} on {{date .D.Protocol.ApprovedAt}}{{end}}</dd>
+<dt>Start</dt><dd>{{date $st.StartOn}}</dd><dt>Status</dt><dd>{{$st.Status}}{{if not $st.EndedAt.IsZero}} {{datetime $st.EndedAt}} by {{$st.EndedBy}}{{end}}</dd>
+<dt>Conclusion</dt><dd class="pre">{{if $st.Conclusion}}{{$st.Conclusion}}{{else}}Not written yet{{end}}</dd></dl></section>
+{{range .D.Matrices}}<h2>{{.Condition.Code}}: {{.Condition.Text}}</h2>{{template "matrix" .}}{{end}}
+<p class="hint">Red: outside the limits. Yellow: does not fit the trend. * not reviewed yet.</p>
+<h2>Time points</h2>
+<div class="table-wrap"><table><thead><tr><th>Condition</th><th class="num">Month</th><th>Due</th><th>Pulled</th><th>By</th><th class="num">Units</th><th>Tested</th><th>Remark</th></tr></thead><tbody>
+{{range .D.Initial}}<tr><td>Initial test</td><td class="num">0</td><td>{{date .Pull.DueOn}}</td><td>{{date .Pull.PulledOn}}</td><td>{{.Pull.PulledBy}}</td><td class="num">{{.Pull.Units}}</td><td>{{date .Pull.TestedAt}}</td><td>{{.Pull.Remark}}</td></tr>{{end}}
+{{range .D.Spots}}{{range .Pulls}}<tr><td>{{.Where}}</td><td class="num">{{.Pull.Month}}</td><td>{{date .Pull.DueOn}}</td><td>{{if eq .Pull.Status "skipped"}}skipped{{else}}{{date .Pull.PulledOn}}{{end}}</td><td>{{.Pull.PulledBy}}</td><td class="num">{{.Pull.Units}}</td><td>{{date .Pull.TestedAt}}</td><td>{{.Pull.Remark}}</td></tr>{{end}}{{end}}</tbody></table></div>
+<h2>Chamber excursions during the study</h2>{{template "excursions" .D.Excursions}}
+{{end}}

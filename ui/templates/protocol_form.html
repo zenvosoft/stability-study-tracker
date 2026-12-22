@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>{{if .D.New}}New{{else}}Edit{{end}} protocol</h1>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "number" "Number" "text" "required" "maxlength=40"}}{{input .D.F "title" "Title" "text" "required" "maxlength=200"}}
+{{choose .D.F "product_id" "Product" (index .D.Options "products") "required"}}
+{{input .D.F "before" "A pull may be early by (days)" "number" "required" "min=0" "max=60"}}{{input .D.F "after" "A pull may be late by (days)" "number" "required" "min=0" "max=60"}}{{input .D.F "test_days" "Results are due after the pull (days)" "number" "required" "min=1" "max=365"}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form>
+{{end}}

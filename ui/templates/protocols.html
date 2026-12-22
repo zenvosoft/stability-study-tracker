@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>Protocols</h1>{{if can $ "supervisor"}}<a class="button" href="/protocols/new">New protocol</a>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Number, title or product" aria-label="Search"><select name="status" aria-label="Status"><option value="">All</option>{{$s := .D.Status}}{{range .D.States}}<option value="{{.Value}}"{{if eq .Value $s}} selected{{end}}>{{.Label}}</option>{{end}}</select><button type="submit">Show</button></form>
+<div class="table-wrap"><table><thead><tr><th>Protocol</th><th>Title</th><th>Product</th><th class="num">Studies</th><th>Status</th></tr></thead><tbody>{{range .D.Rows}}<tr><td><a href="/protocols/{{.Protocol.ID}}">{{.Protocol.Label}}</a></td><td>{{.Protocol.Title}}</td><td>{{.Product.Label}}</td><td class="num">{{.Studies}}</td><td>{{template "status" .Protocol.Status}}</td></tr>{{else}}<tr><td colspan="5" class="empty">No protocols found.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+{{end}}

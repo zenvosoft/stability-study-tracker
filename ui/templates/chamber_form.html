@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add{{else}}Edit{{end}} chamber</h1>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "code" "Code" "text" "required" "maxlength=30"}}{{input .D.F "location" "Location" "text" "required" "maxlength=100"}}
+{{choose .D.F "condition_id" "Condition" (index .D.Options "conditions") "required"}}
+{{input .D.F "check_due" "Next calibration or mapping" "date"}}{{checkbox .D.F "active" "In use"}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form>
+{{end}}

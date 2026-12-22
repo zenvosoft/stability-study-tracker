@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Master data</h1><a class="button ghost" href="/rules">Site rules</a></div>
+<div class="page-head"><h2>Products</h2><a class="button" href="/products/new">Add product</a></div>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Pack</th><th class="num">Shelf life on the pack</th><th>State</th></tr></thead><tbody>{{range .D.Products}}<tr><td><a href="/products/{{.ID}}/edit">{{.Code}}</a></td><td>{{.Name}}</td><td>{{.Pack}}</td><td class="num">{{if .ClaimMonths}}{{.ClaimMonths}} months{{end}}</td><td>{{template "onoff" .Active}}</td></tr>{{else}}<tr><td colspan="5" class="empty">No products yet.</td></tr>{{end}}</tbody></table></div>
+<div class="page-head"><h2>Conditions</h2><a class="button" href="/conditions/new">Add condition</a></div>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Climate</th><th>Kind</th><th>State</th></tr></thead><tbody>{{range .D.Conditions}}<tr><td><a href="/conditions/{{.ID}}/edit">{{.Code}}</a></td><td>{{.Text}}</td><td>{{.Kind}}</td><td>{{template "onoff" .Active}}</td></tr>{{else}}<tr><td colspan="4" class="empty">No conditions yet.</td></tr>{{end}}</tbody></table></div>
+<div class="page-head"><h2>Tests</h2><a class="button" href="/tests/new">Add test</a></div>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Result</th><th>State</th></tr></thead><tbody>{{range .D.Tests}}<tr><td><a href="/tests/{{.ID}}/edit">{{.Code}}</a></td><td>{{.Name}}</td><td>{{if .Numeric}}number, {{.Decimals}} decimals {{.Unit}}{{else}}pass or fail{{end}}</td><td>{{template "onoff" .Active}}</td></tr>{{else}}<tr><td colspan="4" class="empty">No tests yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

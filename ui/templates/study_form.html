@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>{{$.Title}}</h1>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}
+{{if .D.New}}{{choose .D.F "protocol_id" "Approved protocol" (index .D.Options "protocols") "required"}}{{else}}<p>{{.D.Fixed}}</p>{{end}}
+{{if .D.Started}}{{textarea .D.F "conclusion" "Conclusion so far" "maxlength=4000"}}{{else}}
+{{input .D.F "batch" "Batch number" "text" "required" "maxlength=60"}}
+{{input .D.F "made_on" "Batch made on" "date" "required"}}
+{{input .D.F "start_on" "Samples go into the chambers on (month 0)" "date" "required"}}{{end}}
+{{choose .D.F "purpose" "Purpose" (index .D.Options "purposes") "required"}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form>
+{{end}}

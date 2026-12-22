@@ -1,0 +1,7 @@
+{{define "content"}}
+<h1>Results to review</h1>
+<p class="hint">Another person than the one who entered a result must review it.</p>
+<div class="table-wrap"><table><thead><tr><th>Entered</th><th>Study</th><th>Condition</th><th class="num">Month</th><th>Test</th><th>Result</th><th>Limits</th><th>By</th><th></th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td>{{datetime .Result.EnteredAt}}</td><td>{{.Pull.Study.Number}} {{.Pull.Product.Name}}</td><td>{{.Pull.Where}}</td><td class="num">{{.Pull.Pull.Month}}</td><td>{{.Test.Test.Name}}</td><td class="{{if .Result.Outside}}out{{else if .Result.Unusual}}odd{{end}}">{{.Text}} {{.Test.Test.Unit}}</td><td>{{if .Test.Test.Numeric}}{{.Test.Line.Limits}}{{else}}must pass{{end}}</td><td>{{.Result.EnteredBy}}</td><td><a href="/pulls/{{.Pull.Pull.ID}}">Open</a></td></tr>
+{{else}}<tr><td colspan="9" class="empty">Everything is reviewed.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+{{end}}

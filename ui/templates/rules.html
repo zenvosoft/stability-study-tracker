@@ -1,0 +1,12 @@
+{{define "content"}}
+<h1>Site rules</h1>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "company" "Company or site" "text" "required" "maxlength=120"}}
+<h2>Chambers</h2>
+{{input .D.F "grace_minutes" "A deviation counts as an excursion after (minutes)" "number" "required" "min=0"}}{{input .D.F "stale_hours" "Warn when a chamber with samples sends no reading for (hours)" "number" "required" "min=0.1" "step=any"}}
+<h2>Shelf life</h2>
+{{input .D.F "extra_factor" "Longest shelf life: months of data ×" "number" "required" "min=1" "max=3" "step=any"}}{{input .D.F "extra_months" "but at most months of data +" "number" "required" "min=0" "max=36"}}{{input .D.F "pooling_level" "Combine batches when p is above" "number" "required" "min=0.01" "max=0.5" "step=any"}}
+{{input .D.F "outlier_chance" "Flag results outside this prediction interval (%)" "number" "required" "min=80" "max=99.9" "step=any"}}
+<p class="hint">Check these values against the guideline that applies to your product.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form>
+{{end}}

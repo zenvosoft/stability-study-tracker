@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Schedule</h1><div class="actions">{{if .D.F.OK}}<a class="button ghost" href="{{.D.Export}}">Export CSV</a>{{end}}<button type="button" class="ghost" data-print>Print</button></div></div>
+<form method="get" class="filters">{{input .D.F "from" "From" "date" "required"}}{{input .D.F "to" "To (included)" "date" "required"}}<div class="field"><button type="submit">Show</button></div></form>
+{{if .D.F.OK}}
+{{template "pulltable" .D.Rows}}
+<section class="card no-print"><h2>Sample units to test in the next 12 months</h2>{{bars .D.Load}}<p class="hint">Missed pulls count in the current month.</p></section>
+{{end}}
+{{end}}

@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>Add readings</h1><p>{{.D.Fixed}}</p>
+<form method="post" class="card" enctype="multipart/form-data">{{csrf $}}{{formerror .D.F}}
+<h2>One reading</h2><div class="form-grid">{{input .D.F "at" "Time" "datetime-local"}}{{input .D.F "temp" "Temperature °C" "number" "step=any"}}{{input .D.F "rh" "Relative humidity %" "number" "step=any" "min=0" "max=100"}}</div>
+<h2>Or a logger file</h2><div class="field"><label for="file">CSV file</label><input id="file" type="file" name="file" accept=".csv,text/csv,text/plain"></div>
+{{textarea .D.F "data" "Or paste the lines, with the header line"}}
+<p class="hint">The first line names the columns <code>time,temp,rh</code>. Times look like 2026-01-31 14:05, decimals use a point. Readings that are not newer than the last one are left out, so you can load overlapping files.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form>
+{{end}}

@@ -1,0 +1,34 @@
+{{define "state"}}{{if eq . "missed"}}{{badge "bad" "Missed"}}{{else if eq . "ready"}}{{badge "warn" "Pull now"}}{{else if eq . "test late"}}{{badge "bad" "Results late"}}{{else if eq . "to review"}}{{badge "info" "To review"}}{{else if eq . "testing"}}{{badge "info" "Testing"}}{{else if eq . "planned"}}{{badge "muted" "Planned"}}{{else if eq . "done"}}{{badge "good" "Done"}}{{else}}{{badge "muted" "Skipped"}}{{end}}{{end}}
+
+{{define "status"}}{{if eq . "draft"}}{{badge "info" "Draft"}}{{else if eq . "running"}}{{badge "warn" "Running"}}{{else if eq . "approved"}}{{badge "good" "Approved"}}{{else if eq . "completed"}}{{badge "good" "Completed"}}{{else if eq . "stopped"}}{{badge "bad" "Stopped"}}{{else}}{{badge "muted" "Retired"}}{{end}}{{end}}
+
+{{define "onoff"}}{{if .}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Not active"}}{{end}}{{end}}
+
+{{define "history"}}
+<div class="table-wrap"><table>
+<thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+<tbody>{{range .}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No history.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "pulltable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Due</th><th>Window</th><th>Study</th><th>Batch</th><th>Condition</th><th>Chamber</th><th class="num">Month</th><th class="num">Units</th><th>State</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/pulls/{{.Pull.ID}}">{{date .Pull.DueOn}}</a></td><td class="hint">{{date .Pull.FromDay}} to {{date .Pull.ToDay}}</td><td><a href="/studies/{{.Study.ID}}">{{.Study.Number}}</a> {{.Product.Name}}</td><td>{{.Study.Batch}}</td><td>{{.Where}}</td><td>{{.Chamber.Code}} {{.Placement.Position}}</td><td class="num">{{.Pull.Month}}</td><td class="num">{{.Units}}</td><td>{{template "state" .State}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No pulls.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "matrix"}}
+<div class="table-wrap"><table class="matrix">
+<thead><tr><th>Test</th><th>Limits</th>{{range .Months}}<th class="num">{{.}} m</th>{{end}}</tr></thead>
+<tbody>{{$m := .}}{{range .Rows}}<tr><td>{{if and $m.Placed .Test.Test.Numeric}}<a href="/trend?study={{$m.StudyID}}&amp;condition={{$m.Condition.ID}}&amp;test={{.Test.Test.ID}}">{{.Test.Test.Name}}</a>{{else}}{{.Test.Test.Name}}{{end}}</td><td class="hint">{{if .Test.Test.Numeric}}{{.Test.Line.Limits}} {{.Test.Test.Unit}}{{else}}must pass{{end}}</td>
+{{range .Cells}}<td class="num{{if .Has}}{{if .Result.Outside}} out{{else if .Result.Unusual}} odd{{end}}{{end}}">{{if .Has}}{{.Text}}{{if not .Result.ReviewedBy}}<sup title="Not reviewed">*</sup>{{end}}{{end}}</td>{{end}}</tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "excursions"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Start</th><th>Duration</th><th>Temperature</th><th>Humidity</th><th>Chamber</th><th>Studies inside</th><th>Impact</th></tr></thead>
+<tbody>{{range .}}<tr><td>{{datetime .Excursion.StartAt}}</td><td>{{dur .Excursion.Length}}{{if .Excursion.EndAt.IsZero}} {{badge "bad" "Still running"}}{{end}}</td><td>{{num .Excursion.MinTemp}} to {{num .Excursion.MaxTemp}} °C</td><td>{{num .Excursion.MinRH}} to {{num .Excursion.MaxRH}} %</td><td><a href="/chambers/{{.Chamber.ID}}">{{.Chamber.Code}}</a></td><td>{{range $i, $s := .Stored}}{{if $i}}, {{end}}<a href="/studies/{{$s.Study.ID}}">{{$s.Study.Number}}</a>{{else}}none{{end}}</td>
+<td>{{if eq .Excursion.Impact ""}}{{badge "warn" "Not assessed"}}{{else if eq .Excursion.Impact "none"}}{{badge "good" "None"}} {{.Excursion.Assessment}}{{else}}{{badge "bad" "Affected"}} {{.Excursion.Assessment}}{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No excursions.</td></tr>{{end}}</tbody></table></div>
+{{end}}

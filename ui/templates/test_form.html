@@ -1,0 +1,6 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add{{else}}Edit{{end}} test</h1>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "code" "Code" "text" "required" "maxlength=30"}}{{input .D.F "name" "Name" "text" "required" "maxlength=100"}}{{checkbox .D.F "numeric" "The result is a number (otherwise: pass or fail)"}}{{input .D.F "unit" "Unit" "text" "maxlength=20"}}{{input .D.F "decimals" "Decimals of the reported result" "number" "min=0" "max=6"}}{{checkbox .D.F "active" "Active"}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form>
+{{end}}

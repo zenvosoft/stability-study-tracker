@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add{{else}}Edit{{end}} condition</h1>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "code" "Code, for example 25/60" "text" "required" "maxlength=30"}}{{choose .D.F "kind" "Kind" (index .D.Options "kinds") "required"}}
+{{input .D.F "temp" "Temperature °C" "number" "required" "step=any"}}{{input .D.F "temp_tol" "Tolerance ± °C" "number" "required" "step=any" "min=0.1"}}
+{{checkbox .D.F "humid" "Humidity is controlled"}}{{input .D.F "rh" "Relative humidity %" "number" "step=any" "min=0" "max=100"}}{{input .D.F "rh_tol" "Tolerance ± % RH" "number" "step=any" "min=0"}}{{checkbox .D.F "active" "Active"}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form>
+{{end}}

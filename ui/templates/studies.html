@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Studies</h1>{{if can $ "supervisor"}}<a class="button" href="/studies/new">New study</a>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Number, batch or product" aria-label="Search"><select name="status" aria-label="Status"><option value="">All</option>{{$s := .D.Status}}{{range .D.States}}<option value="{{.Value}}"{{if eq .Value $s}} selected{{end}}>{{.Label}}</option>{{end}}</select><button type="submit">Show</button></form>
+<div class="table-wrap"><table><thead><tr><th>Study</th><th>Product</th><th>Batch</th><th>Purpose</th><th class="num">Age</th><th>Next pull</th><th class="num">Time points</th><th class="num">Outside</th><th>Status</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/studies/{{.Study.ID}}">{{.Study.Number}}</a></td><td>{{.Product.Label}}</td><td>{{.Study.Batch}}</td><td>{{.Study.Purpose}}</td><td class="num">{{if ne .Study.Status "draft"}}{{.Age}} m{{end}}</td><td>{{if and .Next.ID (eq .Study.Status "running")}}{{date .Next.DueOn}}, month {{.Next.Month}}{{end}}</td><td class="num">{{if .Total}}{{.Done}} of {{.Total}}{{end}}</td><td class="num{{if .Outside}} out{{end}}">{{.Outside}}</td><td>{{template "status" .Study.Status}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No studies found.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+{{end}}

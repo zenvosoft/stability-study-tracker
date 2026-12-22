@@ -1,0 +1,26 @@
+{{define "content"}}
+<h1>Dashboard</h1>
+{{if not .D.HasStudies}}<p class="alert">Start here: add products, conditions and tests under Master data, then chambers, then a protocol. A second study manager approves the protocol. Then add a study.</p>{{end}}
+<div id="live" data-refresh="60">
+{{range .D.Chambers}}<p class="alert bad"><a href="/chambers/{{.Chamber.ID}}">{{.Chamber.Code}}</a>: {{if .Outside}}outside its limits since {{datetime .Chamber.OutSince}}, now {{num .Chamber.LastTemp}} °C{{if .Condition.Humid}} and {{num .Chamber.LastRH}} % RH{{end}}.{{else}}no reading since {{datetime .Chamber.LastAt}}.{{end}} Studies inside: {{.Studies}}.</p>{{end}}
+<div class="stats">
+<div class="stat"><strong>{{.D.Running}}</strong><span>Running studies</span></div>
+<div class="stat{{if .D.Ready}} warn{{end}}"><strong>{{len .D.Ready}}</strong><span>To pull now</span></div>
+<div class="stat{{if .D.Missed}} bad{{end}}"><strong>{{len .D.Missed}}</strong><span>Missed pulls</span></div>
+<div class="stat{{if .D.TestLate}} bad{{end}}"><strong>{{len .D.TestLate}}</strong><span>Results late</span></div>
+<div class="stat{{if .D.Outside}} bad{{end}}"><strong>{{len .D.Outside}}</strong><span>Outside limits, no decision</span></div>
+<div class="stat"><strong>{{.D.ToReview}}</strong><span>Results to review</span></div>
+</div>
+{{if .D.Outside}}<h2>Results outside the limits</h2>
+<div class="table-wrap"><table><thead><tr><th>Study</th><th>Condition</th><th class="num">Month</th><th>Test</th><th>Result</th><th>Limits</th><th></th></tr></thead><tbody>
+{{range .D.Outside}}<tr><td>{{.Pull.Study.Number}} {{.Pull.Product.Name}}, batch {{.Pull.Study.Batch}}</td><td>{{.Pull.Where}}</td><td class="num">{{.Pull.Pull.Month}}</td><td>{{.Test.Test.Name}}</td><td class="out">{{.Text}} {{.Test.Test.Unit}}</td><td>{{.Test.Line.Limits}}</td><td><a href="/pulls/{{.Pull.Pull.ID}}">Open</a></td></tr>{{end}}</tbody></table></div>{{end}}
+{{if .D.Missed}}<h2>Missed pulls</h2>{{template "pulltable" .D.Missed}}{{end}}
+<h2>To pull now</h2>{{template "pulltable" .D.Ready}}
+{{if .D.TestLate}}<h2>Results late</h2>{{template "pulltable" .D.TestLate}}{{end}}
+<h2>Pulls in the next 14 days</h2>{{template "pulltable" .D.Soon}}
+{{if .D.Unusual}}<h2>Values that leave the trend</h2>
+<div class="table-wrap"><table><thead><tr><th>Study</th><th>Condition</th><th class="num">Month</th><th>Test</th><th>Result</th><th>Note</th></tr></thead><tbody>
+{{range .D.Unusual}}<tr><td><a href="/pulls/{{.Pull.Pull.ID}}">{{.Pull.Study.Number}}</a></td><td>{{.Pull.Where}}</td><td class="num">{{.Pull.Pull.Month}}</td><td>{{.Test.Test.Name}}</td><td>{{.Text}} {{.Test.Test.Unit}}</td><td>{{.Result.Unusual}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{if .D.Unassessed}}<h2>Excursions without an assessment</h2>{{template "excursions" .D.Unassessed}}{{end}}
+</div>
+{{end}}

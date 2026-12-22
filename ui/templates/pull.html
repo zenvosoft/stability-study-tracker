@@ -1,0 +1,36 @@
+{{define "content"}}
+{{$p := .D.Pull}}{{$running := eq .D.Study.Status "running"}}{{$n := len .D.Results}}
+<div class="page-head"><h1>Month {{$p.Month}}, {{.D.Where}} {{template "state" .D.State}}</h1><a class="button ghost" href="/studies/{{.D.Study.ID}}">Study {{.D.Study.Number}}</a></div>
+<section class="card"><dl class="facts">
+<dt>Product</dt><dd>{{.D.Product.Label}}, batch {{.D.Study.Batch}}</dd>
+{{if $p.PlacementID}}<dt>Take from</dt><dd>{{.D.Chamber.Code}}, {{.D.Chamber.Location}}{{if .D.Placement.Position}}, {{.D.Placement.Position}}{{end}}. Units left: {{.D.Left}}</dd>{{end}}
+<dt>Due</dt><dd>{{date $p.DueOn}}, allowed {{date $p.FromDay}} to {{date $p.ToDay}}</dd>
+{{if $p.PulledBy}}<dt>Pulled</dt><dd>{{date $p.PulledOn}} by {{$p.PulledBy}}, {{$p.Units}} units</dd><dt>Results due</dt><dd>{{date $p.TestDue}}{{if not $p.TestedAt.IsZero}}, complete {{datetime $p.TestedAt}}{{end}}</dd>{{end}}
+{{if $p.Remark}}<dt>Remark</dt><dd>{{$p.Remark}}</dd>{{end}}</dl></section>
+{{if eq $p.Status "planned"}}{{if $running}}{{if can $ "operator"}}
+<form method="post" action="/pulls/{{$p.ID}}/pull" class="card"><h2>Record the pull</h2>{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "pulled_on" "Pulled on" "date" "required"}}{{input .D.F "units" "Units taken" "number" "required" "min=1"}}{{input .D.F "remark" "Remark (needed when late or with fewer units)" "text" "maxlength=500"}}</div>
+<button type="submit">Samples are pulled</button></form>{{end}}
+{{if can $ "supervisor"}}<details class="card"><summary>Skip this time point</summary><form method="post" action="/pulls/{{$p.ID}}/skip" class="mini">{{csrf $}}<input type="text" class="wide" name="reason" placeholder="Reason" aria-label="Reason" required maxlength="1000"><button type="submit" class="danger">Skip</button></form></details>{{end}}{{end}}
+{{else if ne $p.Status "skipped"}}
+{{if $n}}<div class="page-head"><h2>Results</h2>{{if and $running (eq $p.Status "pulled") (can $ "operator")}}<form method="post" action="/pulls/{{$p.ID}}/review">{{csrf $}}<button type="submit">Review all</button></form>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Test</th><th>Result</th><th>Single values</th><th>Limits</th><th>Entered</th><th>Review</th></tr></thead><tbody>
+{{range .D.Results}}{{$r := .Result}}<tr><td>{{if and .Test.Test.Numeric $p.PlacementID}}<a href="/trend?study={{$.D.Study.ID}}&amp;condition={{$.D.Condition.ID}}&amp;test={{.Test.Test.ID}}">{{.Test.Test.Name}}</a>{{else}}{{.Test.Test.Name}}{{end}}</td>
+<td class="{{if $r.Outside}}out{{end}}"><strong>{{.Text}}</strong> {{.Test.Test.Unit}}{{if $r.Outside}} {{badge "bad" "Outside"}}{{end}}{{if $r.Unusual}}<br>{{badge "warn" "Unusual"}} <span class="hint">{{$r.Unusual}}</span>{{end}}</td>
+<td>{{if gt (len $r.Values) 1}}{{range $r.Values}}{{num .}} {{end}}<span class="hint">SD {{num $r.Spread}}</span>{{end}} {{$r.Remark}}</td><td>{{if .Test.Test.Numeric}}{{.Test.Line.Limits}}{{else}}must pass{{end}}</td><td>{{$r.EnteredBy}}<br><span class="hint">{{datetime $r.EnteredAt}}</span></td>
+<td>{{if $r.Finding}}<p>{{badge "bad" "Confirmed"}} {{$r.FindingText}} <span class="hint">{{$r.FindingBy}}</span></p>{{end}}
+{{if $r.ReviewedBy}}{{$r.ReviewedBy}}<br><span class="hint">{{datetime $r.ReviewedAt}}</span>
+{{if and $running (can $ "supervisor")}}<details><summary>Reopen</summary><form method="post" action="/results/{{$r.ID}}/reopen" class="mini">{{csrf $}}<input type="text" name="reason" placeholder="Reason" aria-label="Reason" required maxlength="1000"><button type="submit">Reopen</button></form></details>{{end}}
+{{else if $running}}
+{{if and $r.Outside (not $r.Finding)}}{{if can $ "supervisor"}}<form method="post" action="/results/{{$r.ID}}/finding" class="mini">{{csrf $}}<select name="finding" aria-label="Outcome" required><option value="">Outcome…</option><option value="confirmed">Result is right</option><option value="lab error">Laboratory error, repeat</option></select><input type="text" name="text" placeholder="What was found" aria-label="What was found" required maxlength="2000"><button type="submit">Decide</button></form>{{else}}Investigation open{{end}}
+{{else if can $ "operator"}}<form method="post" action="/results/{{$r.ID}}/review">{{csrf $}}<button type="submit" class="small">Reviewed</button></form>{{end}}{{end}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{if .D.Void}}<h2>Void results</h2><div class="table-wrap"><table><thead><tr><th>Test</th><th>Result</th><th>Entered</th><th>Reason</th><th>Decided by</th></tr></thead><tbody>{{range .D.Void}}<tr><td>{{.Test.Test.Name}}</td><td>{{.Text}} {{.Test.Test.Unit}}</td><td>{{.Result.EnteredBy}} {{datetime .Result.EnteredAt}}</td><td>{{.Result.FindingText}}</td><td>{{.Result.FindingBy}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{if and $running (eq $p.Status "pulled") (can $ "operator")}}
+<form method="post" action="/pulls/{{$p.ID}}/results" class="card"><h2>Enter results</h2>{{csrf $}}{{formerror .D.F}}
+<p class="hint">For several measurements, put a space between them: the mean is calculated. Use a point for decimals, and &lt; for results below the reporting limit, such as &lt;0.05. Leave a test empty to keep it as it is.</p>
+{{range .D.Plan.Tests}}{{$v := printf "v_%d" .Test.ID}}{{$k := printf "r_%d" .Test.ID}}<div class="entry">
+{{if .Test.Numeric}}{{input $.D.F $v (printf "%s %s (%s)" .Test.Name .Test.Unit .Line.Limits) "text" "maxlength=200" "autocomplete=off"}}{{else}}{{choose $.D.F $v (printf "%s (must pass)" .Test.Name) $.D.PassFail}}{{end}}
+{{input $.D.F $k "Remark" "text" "maxlength=300"}}</div>{{end}}
+<button type="submit">Save results</button></form>{{end}}{{end}}
+{{if and $running (ne $p.Status "planned") (not $n) (not .D.Void) (can $ "supervisor")}}<details class="card"><summary>This was recorded by mistake</summary><form method="post" action="/pulls/{{$p.ID}}/set-back" class="mini">{{csrf $}}<input type="text" class="wide" name="reason" placeholder="Reason" aria-label="Reason" required maxlength="1000"><button type="submit">Plan again</button></form></details>{{end}}
+{{end}}

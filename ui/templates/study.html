@@ -1,0 +1,44 @@
+{{define "content"}}
+{{$st := .D.Study}}{{$running := eq $st.Status "running"}}{{$draft := eq $st.Status "draft"}}
+<div class="page-head"><h1>{{$st.Number}} {{.D.Product.Name}} {{template "status" $st.Status}}</h1>
+<div class="actions"><a class="button ghost" href="/studies/{{$st.ID}}/report">Report</a><a class="button ghost" href="/studies/{{$st.ID}}/labels">Labels</a>{{if can $ "supervisor"}}<a class="button ghost" href="/studies/{{$st.ID}}/edit">Edit</a>{{end}}</div></div>
+<div class="grid two">
+<section class="card"><h2>Study</h2><dl class="facts">
+<dt>Product</dt><dd>{{.D.Product.Label}}, {{.D.Product.Pack}}</dd>
+<dt>Batch</dt><dd>{{$st.Batch}}, made {{date $st.MadeOn}}</dd>
+<dt>Protocol</dt><dd><a href="/protocols/{{.D.Protocol.ID}}">{{.D.Protocol.Label}}</a> {{.D.Protocol.Title}}</dd>
+<dt>Start</dt><dd>{{date $st.StartOn}}{{if not $draft}}, age {{.D.Age}} months{{end}}</dd>
+<dt>Purpose</dt><dd>{{$st.Purpose}}</dd>
+{{if $st.Conclusion}}<dt>Conclusion</dt><dd class="pre">{{$st.Conclusion}}</dd>{{end}}
+{{if not $st.EndedAt.IsZero}}<dt>Ended</dt><dd>{{datetime $st.EndedAt}} {{$st.EndedBy}}</dd>{{end}}</dl></section>
+{{if can $ "supervisor"}}
+{{if $draft}}<section class="card"><h2>Start</h2><p>Choose the chamber and the number of units for every condition below. The start creates all time points and fixes the plan.</p>
+<form method="post" action="/studies/{{$st.ID}}/start" data-confirm="Start the study? The plan cannot be changed afterwards.">{{csrf $}}<button type="submit">Start study</button></form>
+<details><summary>Give this study up</summary><form method="post" action="/studies/{{$st.ID}}/stop" class="mini">{{csrf $}}<input type="text" class="wide" name="conclusion" placeholder="Reason" aria-label="Reason" required maxlength="4000"><button type="submit" class="danger">Stop</button></form></details></section>
+{{else if $running}}<section class="card"><h2>End</h2>
+<form method="post" action="/studies/{{$st.ID}}/complete">{{csrf $}}{{textarea .D.F "conclusion" "Conclusion" "required" "maxlength=4000"}}<button type="submit">Complete</button></form>
+<details><summary>Stop early</summary><form method="post" action="/studies/{{$st.ID}}/stop" class="mini" data-confirm="Stop the study before all time points are done?">{{csrf $}}<input type="text" class="wide" name="conclusion" placeholder="Reason" aria-label="Reason" required maxlength="4000"><button type="submit" class="danger">Stop</button></form></details></section>{{end}}{{end}}
+</div>
+{{range .D.Initial}}<p>Initial test: <a href="/pulls/{{.Pull.ID}}">month 0</a>, due {{date .Pull.DueOn}} {{template "state" .State}}</p>{{end}}
+{{range .D.Spots}}{{$sp := .}}
+<section class="card"><h2>{{.Plan.Condition.Code}} <span class="hint">{{.Plan.Condition.Kind}}, {{.Plan.Condition.Text}}</span></h2>
+{{if $draft}}<p>Pull months: {{.Plan.Line.MonthsText}}. Units needed: {{.Needed}} ({{len .Plan.Line.Months}} pulls × {{$.D.Plan.UnitsPerPull}} units).</p>
+{{if .Placement.ID}}<p>{{badge "good" "Placed"}} {{.Placement.Units}} units in {{.Chamber.Code}} {{.Placement.Position}}</p>{{end}}
+{{if can $ "supervisor"}}<form method="post" action="/studies/{{$st.ID}}/place" class="mini">{{csrf $}}<input type="hidden" name="condition_id" value="{{.Plan.Condition.ID}}">
+<select name="chamber_id" aria-label="Chamber" required><option value="">Chamber…</option>{{range index $.D.Chambers .Plan.Condition.ID}}<option value="{{.Value}}"{{if eq .Value (printf "%d" $sp.Placement.ChamberID)}} selected{{end}}>{{.Label}}</option>{{end}}</select>
+<input type="number" name="units" min="{{.Needed}}" value="{{if .Placement.ID}}{{.Placement.Units}}{{else}}{{.Needed}}{{end}}" aria-label="Units" required>
+<input type="text" name="position" value="{{.Placement.Position}}" maxlength="60" placeholder="Shelf, upright" aria-label="Position"><button type="submit">Save place</button></form>{{end}}
+{{else}}
+<p>{{if .Chamber.ID}}<a href="/chambers/{{.Chamber.ID}}">{{.Chamber.Code}}</a>{{else}}No chamber{{end}} {{.Placement.Position}}. Units left: {{.Left}} of {{.Placement.Units}}, needed for the plan: {{.StillNeed}}. {{if .Short}}{{badge "bad" "Not enough samples"}}{{end}}</p>
+<div class="track">{{range .Pulls}}<a href="/pulls/{{.Pull.ID}}"><b>{{.Pull.Month}} m</b><span>{{date .Pull.DueOn}}</span>{{template "state" .State}}</a>{{end}}</div>
+{{if and $running .Placement.ID (can $ "operator")}}<details><summary>Take extra samples or move them</summary>
+<form method="post" action="/placements/{{.Placement.ID}}/withdraw" class="mini">{{csrf $}}<input type="number" name="units" min="1" placeholder="Units" aria-label="Units" required><input type="text" class="wide" name="reason" placeholder="Reason" aria-label="Reason" required maxlength="300"><button type="submit">Take out</button></form>
+<form method="post" action="/placements/{{.Placement.ID}}/move" class="mini">{{csrf $}}<select name="chamber_id" aria-label="New chamber" required><option value="">New chamber…</option>{{range index $.D.Chambers .Plan.Condition.ID}}{{if ne .Value (printf "%d" $sp.Placement.ChamberID)}}<option value="{{.Value}}">{{.Label}}</option>{{end}}{{end}}</select><input type="text" class="wide" name="reason" placeholder="Reason" aria-label="Reason" required maxlength="300"><button type="submit">Move all</button></form></details>{{end}}
+{{end}}</section>{{end}}
+{{if not $draft}}
+<div class="page-head"><h2>Results</h2><a class="button ghost" href="/studies/{{$st.ID}}/results.csv">Export CSV</a></div>
+{{range .D.Matrices}}<h3>{{.Condition.Code}}</h3>{{template "matrix" .}}{{end}}
+<p class="hint">Red: outside the limits. Yellow: does not fit the trend. * not reviewed yet. Open a test name for its trend.</p>
+<h2>Chamber excursions during the study</h2>{{template "excursions" .D.Excursions}}{{end}}
+<h2>History</h2>{{template "history" .D.History}}
+{{end}}
